@@ -15,6 +15,9 @@ macOS 原生只支持「激活未运行的应用」和「还原已最小化的�
 
 其他特性：
 
+- **设置窗口**：菜单栏图标 →「设置…」打开，集中管理开机自启、权限、菜单栏图标、外观、语言
+- **外观**：跟随系统 / 浅色 / 深色，三选一，切换即时生效
+- **中英文切换**：设置窗口内切换，界面与菜单即时生效
 - 支持**多显示器**，Dock 在主屏或副屏均可正常识别
 - 支持 Dock 在底部 / 左侧 / 右侧任意位置
 - 通过 Dock 的辅助功能树读取每个应用图标的真实坐标，不受系统语言影响
@@ -57,8 +60,10 @@ bash make_app.sh
 
 菜单项：
 
+- **设置…**：打开设置窗口（开机自启、辅助功能权限、菜单栏图标、外观、语言、版本号）
 - **开机自启**：勾选后登录时自动启动
 - **辅助功能权限…** / **输入监控权限…**：跳转到对应系统设置页
+- **隐藏菜单栏图标**：隐藏图标后应用继续在后台工作；隐藏状态下再次打开 DockMin.app，图标会重新出现
 - **退出 DockMin**
 
 ## 实现原理
@@ -112,7 +117,11 @@ DockMin/
 ├── Info.plist                        应用包信息（LSUIElement = true）
 ├── Sources/DockMin/
 │   ├── main.swift                    程序入口
-│   ├── AppDelegate.swift             菜单栏、权限引导、开机自启开关
+│   ├── AppDelegate.swift             菜单栏、权限引导、设置窗口入口
+│   ├── SettingsViewController.swift  设置窗口界面（AppKit）
+│   ├── SettingsWindowController.swift 设置窗口容器
+│   ├── L10n.swift                    中英文文案与语言偏好
+│   ├── Appearance.swift              深浅色外观（跟随系统 / 浅色 / 深色）
 │   ├── DockMonitor.swift             全局事件监听与点击判定
 │   ├── DockTiles.swift               读取 Dock 图标坐标（AX）
 │   ├── Minimizer.swift               通过 AX 最小化窗口
@@ -148,6 +157,7 @@ cat ~/Library/Logs/DockMin.log
 | 还原窗口后又被最小化 | 判定条件不完整 | 已有窗口快照保护，若仍出现请附日志反馈 |
 | 某块屏幕的 Dock 无效 | 图标坐标未读取到 | 查看日志中 `Dock 图标数` 是否正常 |
 | 应用不在「应用程序」里 | 安装到了用户目录 | 重新执行 `make_app.sh`，会装到 `/Applications` |
+| 系统设置里关掉菜单栏图标无效 | 系统设置中的菜单栏开关按 `NSStatusItem.autosaveName` 身份管理项目；未设置该属性的第三方项目不在其管辖范围内 | 用 DockMin 菜单里的「隐藏菜单栏图标」 |
 
 ## 版本记录
 
