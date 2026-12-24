@@ -1,0 +1,11 @@
+# SwiftPM
+.build/
+.swiftpm/
+Package.resolved
+
+# 构建产物
+build/
+DerivedData/
+
+# macOS
+.DS_Store
