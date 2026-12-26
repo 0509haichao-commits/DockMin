@@ -4,6 +4,12 @@ import ApplicationServices
 enum Minimizer {
     /// 把指定应用所有可见窗口最小化。
     static func minimizeWindows(of app: NSRunningApplication) {
+        // 应用已退出：直接返回，避免访问失效进程
+        guard !app.isTerminated else {
+            Log.write("  应用已退出，跳过最小化")
+            return
+        }
+
         let axApp = AXUIElementCreateApplication(app.processIdentifier)
 
         var windows: [AXUIElement] = []
@@ -14,6 +20,12 @@ enum Minimizer {
             windows = list
         } else {
             Log.write("  获取窗口列表失败或为空，改用焦点窗口")
+        }
+
+        // 应用在处理过程中可能退出，重新确认一次
+        guard !app.isTerminated else {
+            Log.write("  应用已退出，跳过最小化")
+            return
         }
 
         // 兜底：窗口列表拿不到时，用焦点窗口
